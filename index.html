@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Add the game calendar</title>
+<!-- Discord buttons can't open webcal links, which iPhones need to subscribe, so a button
+     opens this page instead. The calendar's ID comes after the # in the address, so nothing
+     about the campaign is in this file. -->
+<style>
+  :root { color-scheme: light dark; --text: #1c1a1d; --soft: #5f5a63; --page: #f6f4f7; --box: #fff; --line: #d9d4dd; --accent: #7a1f2b; }
+  @media (prefers-color-scheme: dark) {
+    :root { --text: #f1edf3; --soft: #b0a8b6; --page: #17141a; --box: #221e26; --line: #3a3440; --accent: #c4495a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px 20px; background: var(--page); color: var(--text); font: 17px/1.5 system-ui, sans-serif; }
+  main { max-width: 440px; margin: 0 auto; }
+  h1 { margin: 0 0 8px; font-size: 26px; line-height: 1.2; }
+  h2 { margin: 32px 0 4px; font-size: 17px; }
+  p { margin: 0 0 16px; color: var(--soft); }
+  a.button, button { display: block; width: 100%; min-height: 48px; padding: 12px 16px; border-radius: 10px; font: inherit; font-weight: 600; text-align: center; cursor: pointer; }
+  a.button { background: var(--accent); color: #fff; border: 0; text-decoration: none; }
+  button { background: var(--box); color: var(--text); border: 1px solid var(--line); }
+  input { width: 100%; min-height: 48px; margin-bottom: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--box); color: var(--text); font: 15px ui-monospace, monospace; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Add the game calendar</h1>
+  <p id="problem">This link is incomplete. Go back to Discord and use the button on the scheduling card.</p>
+  <div id="ways" hidden>
+    <p>Sessions show up in your calendar, and moves and cancellations follow on their own.</p>
+    <a class="button" id="apple">Add to Apple Calendar</a>
+    <h2>Outlook and other apps</h2>
+    <p>Copy this address, then look for “subscribe to calendar” or “add calendar from URL” in your app.</p>
+    <input id="address" readonly aria-label="Calendar address">
+    <button id="copy" type="button">Copy address</button>
+  </div>
+</main>
+<script>
+  const id = decodeURIComponent(location.hash.slice(1));
+  if (/^[a-z0-9]+@group\.calendar\.google\.com$/.test(id)) {
+    const path = `calendar.google.com/calendar/ical/${encodeURIComponent(id)}/public/basic.ics`;
+    const address = document.getElementById("address"), copy = document.getElementById("copy");
+    document.getElementById("apple").href = `webcal://${path}`;
+    address.value = `https://${path}`;
+    copy.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(address.value);
+        copy.textContent = "Copied";
+      } catch {
+        address.select();
+        copy.textContent = "Press and hold the address to copy it";
+      }
+    };
+    document.getElementById("problem").hidden = true;
+    document.getElementById("ways").hidden = false;
+  }
+</script>
+</body>
+</html>
